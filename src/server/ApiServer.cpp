@@ -8,8 +8,9 @@
 #include "utils/DateUtils.h"
 #include "utils/PasswordHasher.h"
 #include <ctime>
-#include <iterator>
 #include <functional>
+#include <iostream>
+#include <iterator>
 #include <random>
 
 using json = nlohmann::json;
@@ -134,9 +135,13 @@ bool ApiServer::run(const std::string& host, int port, const std::string& webRoo
             } catch (const json::exception&) {
                 res.status = 400;
                 res.set_content(json{{"error", "Invalid or missing input."}}.dump(), "application/json; charset=utf-8");
-            } catch (const std::exception& e) {
+            } catch (const std::invalid_argument& e) {
                 res.status = 400;
                 res.set_content(json{{"error", e.what()}}.dump(), "application/json; charset=utf-8");
+            } catch (const std::exception& e) {
+                std::cerr << "Server error on " << req.method << " " << req.path << ": " << e.what() << "\n";
+                res.status = 500;
+                res.set_content(json{{"error", "Server error. Please try again."}}.dump(), "application/json; charset=utf-8");
             }
         };
     };

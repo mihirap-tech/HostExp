@@ -15,7 +15,7 @@ COPY src ./src
 COPY third_party ./third_party
 
 RUN cmake -S . -B build -DCMAKE_BUILD_TYPE=Release \
-    && cmake --build build --parallel
+    && cmake --build build --parallel 2
 
 FROM debian:bookworm-slim AS runtime
 

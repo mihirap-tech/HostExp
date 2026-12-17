@@ -91,7 +91,7 @@ int main(int argc, char** argv) {
                   << server.studentCount() << " student(s) loaded from PostgreSQL\n"
                   << "Listening on http://" << host << ":" << port
                   << " (local: http://localhost:" << port << ")\n"
-                  << "Press Ctrl+C to stop.\n";
+                  << "Press Ctrl+C to stop.\n" << std::flush;
 
         if (!server.run(host, port, webRoot)) {
             std::cout << "Could not start on " << host << ":" << port

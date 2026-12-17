@@ -132,6 +132,35 @@ public:
     }
 };
 
+std::string withConnectionDefaults(const std::string& connInfo) {
+    const bool isUri = connInfo.rfind("postgresql://", 0) == 0 ||
+                       connInfo.rfind("postgres://", 0) == 0;
+    struct DefaultParam {
+        const char* prefix;
+        const char* value;
+    };
+    static const DefaultParam kDefaults[] = {
+        {"connect_timeout=", "10"},
+        {"keepalives=", "1"},
+        {"keepalives_idle=", "60"},
+        {"keepalives_interval=", "10"},
+        {"keepalives_count=", "3"}
+    };
+    std::string out = connInfo;
+    for (const DefaultParam& param : kDefaults) {
+        if (out.find(param.prefix) != std::string::npos) continue;
+        if (isUri) {
+            if (out.find('?') == std::string::npos) out += '?';
+            else if (out.back() != '?' && out.back() != '&') out += '&';
+        } else if (!out.empty() && !std::isspace(static_cast<unsigned char>(out.back()))) {
+            out += ' ';
+        }
+        out += param.prefix;
+        out += param.value;
+    }
+    return out;
+}
+
 PGconn* openPgConnection(const std::string& connInfo) {
     PGconn* conn = PQconnectdb(connInfo.c_str());
     if (!conn) {
@@ -217,7 +246,9 @@ bool isConnectionFailure(PGconn* conn, const PgResult& res) {
     if (!conn || PQstatus(conn) != CONNECTION_OK) return true;
     const std::string state = res.sqlState();
     // Class 08 = SQL Connection Exception (e.g. 08000, 08003, 08006).
-    return state.size() >= 2 && state[0] == '0' && state[1] == '8';
+    if (state.size() >= 2 && state[0] == '0' && state[1] == '8') return true;
+    // 57P01/57P02/57P03 = admin/crash shutdown or server starting up (e.g. pooler idle close).
+    return state == "57P01" || state == "57P02" || state == "57P03";
 }
 
 PgResult execParams(PgConnLease& lease, const char* sql,
@@ -362,6 +393,7 @@ DatabaseManager::DatabaseManager(const std::string& connectionUrl)
     if (connInfo.empty()) {
         throw std::runtime_error("Database connection string (DATABASE_URL) cannot be empty.");
     }
+    connInfo = withConnectionDefaults(connInfo);
     createTables();
 }
 
