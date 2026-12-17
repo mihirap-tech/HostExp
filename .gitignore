@@ -1,0 +1,32 @@
+# Secrets and environment variables
+.env
+.env.*
+!.env.example
+
+# Build outputs and compiled binaries
+build/
+cmake-build-*/
+*.exe
+*.out
+*.o
+*.obj
+*.dll
+*.so
+*.dylib
+
+# Local databases and exported user files
+data/
+*.db
+*.sqlite
+*.sqlite3
+*.csv
+
+# Editor / OS files
+.vscode/
+.vs/
+.DS_Store
+Thumbs.db
+
+# Python cache files
+__pycache__/
+*.py[cod]

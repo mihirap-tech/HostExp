@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: hostexp
+    runtime: docker
+    plan: free
+    healthCheckPath: /
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: HOST
+        value: 0.0.0.0

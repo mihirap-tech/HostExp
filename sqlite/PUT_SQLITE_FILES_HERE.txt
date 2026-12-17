@@ -1,0 +1,5 @@
+Copy sqlite3.c and sqlite3.h in this folder.
+
+You already have them from the SQLite amalgamation zip
+(download page: https://sqlite.org/download.html  ->  "sqlite-amalgamation-XXXXXXX.zip").
+If you already compiled sqlite3.o, copy that too and the build will skip that slow step.

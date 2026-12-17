@@ -1,0 +1,10 @@
+build/
+data/
+.env
+*.exe
+*.o
+*.obj
+*.db
+*.sqlite
+*.sqlite3
+.git/
